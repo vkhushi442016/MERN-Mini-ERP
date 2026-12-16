@@ -27,6 +27,9 @@ app.use("/api/sales-orders", salesOrderRoutes);
 const invoiceRoutes = require("./routes/invoiceRoutes");
 app.use("/api/invoices", invoiceRoutes);
 
+const dashboardRoutes = require("./routes/dashboardRoutes");
+app.use("/api/dashboard", dashboardRoutes);
+
 app.get("/", (req, res) => {
   res.status(200).json({
     success: true,
