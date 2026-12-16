@@ -1,6 +1,8 @@
 const Product = require("../models/Product");
+const stockMovementService = require("./stockMovementService");
+const StockMovement = require("../models/StockMovement");
 
-const createProduct = async (data) => {
+const createProduct = async (data, userId) => {
   const existingProduct = await Product.findOne({
     sku: data.sku,
   });
@@ -11,10 +13,27 @@ const createProduct = async (data) => {
     throw error;
   }
 
-  return await Product.create({
-    ...data,
-    currentStock: data.openingStock,
-  });
+  let product;
+
+  try {
+    product = await Product.create({
+      ...data,
+      currentStock: data.openingStock,
+    });
+
+    await stockMovementService.createOpeningMovement(
+      product,
+      userId
+    );
+
+    return product;
+  } catch (error) {
+    if (product) {
+      await Product.findByIdAndDelete(product._id);
+    }
+
+    throw error;
+  }
 };
 
 const getProducts = async (query) => {
@@ -82,6 +101,24 @@ const updateProduct = async (id, data) => {
 };
 
 const deleteProduct = async (id) => {
+  const product = await Product.findById(id);
+
+  if (!product) {
+    return null;
+  }
+
+  const hasLedgerHistory = await StockMovement.exists({
+    product: id,
+  });
+
+  if (hasLedgerHistory) {
+    const error = new Error(
+      "Cannot delete a product with stock ledger history"
+    );
+    error.statusCode = 409;
+    throw error;
+  }
+
   return await Product.findByIdAndDelete(id);
 };
 

@@ -18,6 +18,15 @@ app.use("/api/auth", authRoutes);
 const customerRoutes = require("./routes/customerRoutes");
 app.use("/api/customers", customerRoutes);
 
+const productRoutes = require("./routes/productRoutes");
+app.use("/api/products", productRoutes);
+
+const salesOrderRoutes = require("./routes/salesOrderRoutes");
+app.use("/api/sales-orders", salesOrderRoutes);
+
+const invoiceRoutes = require("./routes/invoiceRoutes");
+app.use("/api/invoices", invoiceRoutes);
+
 app.get("/", (req, res) => {
   res.status(200).json({
     success: true,
