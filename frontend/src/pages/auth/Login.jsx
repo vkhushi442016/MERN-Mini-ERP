@@ -32,8 +32,8 @@ export default function Login() {
 
       const response = await loginUser(formData);
 
-      localStorage.setItem("token", response.token);
-login(response.user);
+      localStorage.setItem("token", response.data.token);
+      login(response.data.user);
       navigate("/dashboard");
     } catch (err) {
       setError(
