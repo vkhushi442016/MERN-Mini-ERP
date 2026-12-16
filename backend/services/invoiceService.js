@@ -92,7 +92,40 @@ const getInvoiceByOrderId = async (orderId) => {
   return order;
 };
 
+
+const getAllInvoices = async (page = 1, limit = 10) => {
+  const currentPage = Math.max(1, Number(page) || 1);
+  const pageSize = Math.min(100, Math.max(1, Number(limit) || 10));
+  const skip = (currentPage - 1) * pageSize;
+
+  const filter = { status: "Invoiced" };
+
+  const [invoices, totalInvoices] = await Promise.all([
+    SalesOrder.find(filter)
+      .populate("customer", "name phone email billingAddress state GSTIN")
+      .populate("createdBy", "name email")
+      .sort({ invoiceDate: -1 })
+      .skip(skip)
+      .limit(pageSize)
+      .lean(),
+
+    SalesOrder.countDocuments(filter),
+  ]);
+
+  return {
+    invoices,
+    pagination: {
+      totalInvoices,
+      currentPage,
+      totalPages: Math.ceil(totalInvoices / pageSize),
+      pageSize,
+    },
+  };
+};
+
+
 module.exports = { 
   generateInvoice,
-  getInvoiceByOrderId
+  getInvoiceByOrderId,
+  getAllInvoices
   };

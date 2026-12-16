@@ -35,7 +35,7 @@ router.post(
   createProduct
 );
 
-router.put(
+router.patch(
   "/:id",
   authorize("admin"),
   validate(updateProductSchema),

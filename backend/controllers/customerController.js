@@ -1,15 +1,10 @@
 
-const Customer = require("../models/Customer");
-
-// Escape special characters in search input
-const escapeRegex = (value) => {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-};
+const customerService = require("../services/customerService");
 
 // CREATE CUSTOMER
-const createCustomer = async (req, res) => {
+const createCustomer = async (req, res, next) => {
   try {
-    const customer = await Customer.create(req.body);
+    const customer = await customerService.createCustomer(req.body);
 
     return res.status(201).json({
       success: true,
@@ -17,68 +12,31 @@ const createCustomer = async (req, res) => {
       data: customer,
     });
   } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: "Failed to create customer",
-    });
+    error.statusCode = error.statusCode || 500;
+    next(error);
   }
 };
 
-// GET ALL CUSTOMERS WITH SEARCH AND PAGINATION
-const getCustomers = async (req, res) => {
+// GET ALL CUSTOMERS
+const getCustomers = async (req, res, next) => {
   try {
-    const page = Math.max(1, parseInt(req.query.page) || 1);
-    const limit = Math.min(
-      100,
-      Math.max(1, parseInt(req.query.limit) || 10)
-    );
-
-    const search = req.query.search?.trim();
-
-    const filter = {};
-
-    if (search) {
-      const safeSearch = escapeRegex(search);
-
-      filter.$or = [
-        { name: { $regex: safeSearch, $options: "i" } },
-        { phone: { $regex: safeSearch, $options: "i" } },
-      ];
-    }
-
-    const skip = (page - 1) * limit;
-
-    const [customers, total] = await Promise.all([
-      Customer.find(filter)
-        .sort({ createdAt: -1 })
-        .skip(skip)
-        .limit(limit),
-
-      Customer.countDocuments(filter),
-    ]);
+    const result = await customerService.getCustomers(req.query);
 
     return res.status(200).json({
       success: true,
-      data: customers,
-      pagination: {
-        total,
-        page,
-        limit,
-        totalPages: Math.ceil(total / limit),
-      },
+      data: result.customers,
+      pagination: result.pagination,
     });
   } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: "Failed to fetch customers",
-    });
+    error.statusCode = error.statusCode || 500;
+    next(error);
   }
 };
 
 // GET CUSTOMER BY ID
-const getCustomerById = async (req, res) => {
+const getCustomerById = async (req, res, next) => {
   try {
-    const customer = await Customer.findById(req.params.id);
+    const customer = await customerService.getCustomerById(req.params.id);
 
     if (!customer) {
       return res.status(404).json({
@@ -92,23 +50,17 @@ const getCustomerById = async (req, res) => {
       data: customer,
     });
   } catch (error) {
-    return res.status(400).json({
-      success: false,
-      message: "Invalid customer ID",
-    });
+    error.statusCode = error.statusCode || 400;
+    next(error);
   }
 };
 
 // UPDATE CUSTOMER
-const updateCustomer = async (req, res) => {
+const updateCustomer = async (req, res, next) => {
   try {
-    const customer = await Customer.findByIdAndUpdate(
+    const customer = await customerService.updateCustomer(
       req.params.id,
-      { $set: req.body },
-      {
-        new: true,
-        runValidators: true,
-      }
+      req.body
     );
 
     if (!customer) {
@@ -124,17 +76,15 @@ const updateCustomer = async (req, res) => {
       data: customer,
     });
   } catch (error) {
-    return res.status(400).json({
-      success: false,
-      message: "Failed to update customer",
-    });
+    error.statusCode = error.statusCode || 400;
+    next(error);
   }
 };
 
 // DELETE CUSTOMER
-const deleteCustomer = async (req, res) => {
+const deleteCustomer = async (req, res, next) => {
   try {
-    const customer = await Customer.findByIdAndDelete(req.params.id);
+    const customer = await customerService.deleteCustomer(req.params.id);
 
     if (!customer) {
       return res.status(404).json({
@@ -148,10 +98,8 @@ const deleteCustomer = async (req, res) => {
       message: "Customer deleted successfully",
     });
   } catch (error) {
-    return res.status(400).json({
-      success: false,
-      message: "Invalid customer ID",
-    });
+    error.statusCode = error.statusCode || 400;
+    next(error);
   }
 };
 

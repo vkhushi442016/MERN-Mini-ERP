@@ -2,6 +2,7 @@
 const express = require("express");
 const dotenv = require("dotenv");
 const cors = require("cors");
+const errorMiddleware = require("./middleware/errorMiddleware")
 
 const connectDB = require("./config/db");
 
@@ -36,6 +37,8 @@ app.get("/", (req, res) => {
     message: "Shree Traders ERP API is running",
   });
 });
+
+app.use(errorMiddleware);
 
 const PORT = process.env.PORT || 5000;
 

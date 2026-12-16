@@ -1,8 +1,11 @@
 const invoiceService = require("../services/invoiceService");
 
+
 const generateInvoice = async (req, res) => {
   try {
-    const invoice = await invoiceService.generateInvoice(req.params.id);
+    const invoice = await invoiceService.generateInvoice(
+      req.params.orderId
+    );
 
     return res.status(200).json({
       success: true,
@@ -42,7 +45,29 @@ const getInvoice = async (req, res) => {
   }
 };
 
+
+const getAllInvoices = async (req, res) => {
+  try {
+    const result = await invoiceService.getAllInvoices(
+      req.query.page,
+      req.query.limit
+    );
+
+    return res.status(200).json({
+      success: true,
+      data: result.invoices,
+      pagination: result.pagination,
+    });
+  } catch (error) {
+    return res.status(error.statusCode || 500).json({
+      success: false,
+      message: error.message || "Failed to fetch invoices",
+    });
+  }
+};
+
 module.exports = { 
   generateInvoice,
-  getInvoice
+  getInvoice,
+  getAllInvoices
  };

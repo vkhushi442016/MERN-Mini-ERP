@@ -78,10 +78,20 @@ const getProductById = async (id) => {
   return await Product.findById(id);
 };
 
+
 const updateProduct = async (id, data) => {
   const product = await Product.findById(id);
 
   if (!product) return null;
+
+  const allowedFields = [
+    "sku",
+    "name",
+    "unit",
+    "sellingPrice",
+    "gstRate",
+    "reorderLevel",
+  ];
 
   if (data.sku && data.sku !== product.sku) {
     const existingProduct = await Product.findOne({
@@ -96,9 +106,15 @@ const updateProduct = async (id, data) => {
     }
   }
 
-  Object.assign(product, data);
+  allowedFields.forEach((field) => {
+    if (data[field] !== undefined) {
+      product[field] = data[field];
+    }
+  });
+
   return await product.save();
 };
+
 
 const deleteProduct = async (id) => {
   const product = await Product.findById(id);
