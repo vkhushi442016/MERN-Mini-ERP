@@ -4,7 +4,7 @@ A Mini Enterprise Resource Planning (ERP) application built using the MERN stack
 
 ## Live Demo
 
-- **Frontend:** https://shree-traders-erp-frontend.vercel.app/login
+- **Frontend:** https://shree-traders-erp-frontend.vercel.app
 - **Backend:** https://shree-traders-erp-backend.onrender.com/
 - **Database:** MongoDB Atlas
 
